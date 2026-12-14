@@ -1,0 +1,66 @@
+<section
+    class="station-detail"
+    data-dev-eui="{{ station.dev_eui }}"
+    data-channel="{{ selected_channel.value }}"
+    data-evaluated-at="{{ evaluated_at.isoformat() }}"
+>
+    <div class="station-identity">
+        <div>
+            <span class="detail-kicker">Станція</span>
+            <h3>{{ station.name }}</h3>
+        </div>
+        <span class="station-badge">Вузол</span>
+    </div>
+
+    <dl class="metadata-list">
+        <div>
+            <dt>DevEUI</dt>
+            <dd class="mono">{{ station.dev_eui }}</dd>
+        </div>
+        <div>
+            <dt>Координати</dt>
+            <dd>{{ "%.5f"|format(station.latitude) }}, {{ "%.5f"|format(station.longitude) }}</dd>
+        </div>
+        <div>
+            <dt>Зріз даних</dt>
+            <dd class="js-kyiv-time" data-time="{{ evaluated_at.isoformat() }}">{{ evaluated_at.isoformat() }}</dd>
+        </div>
+    </dl>
+
+    <div class="readings-grid">
+        {% for channel, reading in station.channels.items() %}
+            <article class="reading-card{% if channel == selected_channel %} is-selected{% endif %}">
+                <span>{{ channel_labels[channel] }}</span>
+                {% if reading %}
+                    <strong>
+                        {{ "%.2f"|format(reading.value) }}
+                        <small>{{ channel.unit }}</small>
+                    </strong>
+                    <time
+                        class="reading-time js-kyiv-time"
+                        data-time="{{ reading.measured_at.isoformat() }}"
+                    >{{ reading.measured_at.isoformat() }}</time>
+                    <span class="reading-age{% if not reading.is_fresh %} is-stale{% endif %}">
+                        {{ "%.1f"|format(reading.age_minutes) }} хв тому
+                    </span>
+                {% else %}
+                    <strong class="no-value">Немає даних</strong>
+                    <span class="reading-age">—</span>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-heading">
+            <div>
+                <span class="detail-kicker">Останні 24 години</span>
+                <h3>{{ channel_labels[selected_channel] }}</h3>
+            </div>
+        </div>
+        <div class="chart-wrap">
+            <canvas id="station-history-chart"></canvas>
+            <p id="chart-empty" class="chart-empty" hidden>За обраний період вимірювань немає.</p>
+        </div>
+    </div>
+</section>

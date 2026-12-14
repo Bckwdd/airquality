@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Моніторинг якості атмосферного повітря">
+    <title>Моніторинг повітря</title>
+    <link rel="preconnect" href="https://tile.openstreetmap.org">
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+        defer
+    ></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+        defer
+    ></script>
+    <script src="{{ url_for('static', path='/frontend.js') }}" defer></script>
+</head>
+<body data-api-prefix="{{ api_prefix }}">
+    <main class="app-shell">
+        <section class="control-panel" aria-label="Керування картою">
+            <div class="control-block channel-control">
+                <span class="control-label">Показник</span>
+                <div id="channel-buttons" class="segmented-control" role="group">
+                    <button type="button" data-channel="pm1">PM1.0</button>
+                    <button type="button" data-channel="pm25" class="is-active">PM2.5</button>
+                    <button type="button" data-channel="pm10">PM10</button>
+                    <button type="button" data-channel="temperature">Температура</button>
+                    <button type="button" data-channel="humidity">Вологість</button>
+                </div>
+            </div>
+
+            <div class="control-block time-control">
+                <div class="time-actions">
+                    <button id="time-back" type="button" class="secondary-button">Назад</button>
+                    <div class="time-readout">
+                        <strong id="evaluated-at">—</strong>
+                        <span id="time-mode">Поточний режим</span>
+                    </div>
+                    <button id="time-forward" type="button" class="secondary-button">Далі</button>
+                    <button id="time-now" type="button" class="primary-button">Поточний час</button>
+                </div>
+            </div>
+
+            <div class="control-block method-control">
+                <label class="control-label" for="method-select">Метод</label>
+                <select id="method-select">
+                    <option value="idw">IDW</option>
+                    <option value="st_idw">ST-IDW</option>
+                    <option value="adaptive" selected>Адаптивний ST-IDW</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <div class="map-card">
+                <div id="map" aria-label="Карта моніторингу атмосферного повітря"></div>
+                <div id="legend" class="map-legend" aria-label="Легенда карти"></div>
+                <div id="map-loading" class="map-loading" hidden>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span>Розрахунок карти…</span>
+                </div>
+                <div id="map-error" class="map-error" hidden role="alert"></div>
+            </div>
+
+            <aside class="details-card" aria-live="polite">
+                <div class="details-heading">
+                    <p class="eyebrow">Деталі</p>
+                    <h2 id="details-title">Оберіть точку</h2>
+                </div>
+                <div id="details-content">
+                    <div class="empty-state">
+                        <span class="empty-icon" aria-hidden="true"></span>
+                        <p>Натисніть на комірку карти або маркер станції, щоб переглянути дані.</p>
+                    </div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <noscript>Для роботи інтерактивної карти необхідно увімкнути JavaScript.</noscript>
+</body>
+</html>
+
